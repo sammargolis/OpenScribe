@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk"
 import { assertSecureEndpoint } from "./endpoint-security"
 
-export const DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-4-5-20250929"
+export const DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-4-6"
 export const DEFAULT_ANTHROPIC_BASE_URL = "https://api.anthropic.com"
 const DEFAULT_MAX_TOKENS = 4096
 const DEFAULT_TIMEOUT_MS = 45_000
