@@ -16,7 +16,7 @@ export interface ClinicalNotePromptParams {
 }
 
 export const PROMPT_VERSION = "v2-markdown"
-export const MODEL_OPTIMIZED_FOR = "claude-sonnet-4-5-20250929"
+export const MODEL_OPTIMIZED_FOR = "claude-sonnet-4-6"
 
 /**
  * System prompt for markdown-based clinical note generation
