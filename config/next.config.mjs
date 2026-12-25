@@ -6,7 +6,7 @@ const ContentSecurityPolicy = `
   style-src 'self' 'unsafe-inline';
   img-src 'self' data: blob:;
   font-src 'self' data:;
-  connect-src 'self' https://api.openai.com https://va.vercel-scripts.com https://vitals.vercel-insights.com;
+  connect-src 'self' https://api.openai.com https://api.anthropic.com https://va.vercel-scripts.com https://vitals.vercel-insights.com;
   media-src 'self' blob:;
   frame-src 'none';
   object-src 'none';
