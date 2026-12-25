@@ -38,6 +38,7 @@ const allowedRootFiles = new Set([
   "TEST_SESSION.md",
   ".dockerignore",
   "docker-compose.sam.yml",
+  "start-windows.cmd",
   "tsconfig.tsbuildinfo",
 ])
 const buildArtifacts = new Set([".next", ".tests-dist", "dist"])

@@ -7,7 +7,7 @@ services:
     env_file:
       - apps/web/.env.local
     ports:
-      - "8002:8002"
+      - "127.0.0.1:8002:8002"
     volumes:
       - sam-whisper-cache:/root/.cache
     healthcheck:
@@ -33,7 +33,7 @@ services:
       WHISPER_LOCAL_URL: http://sam-whisper:8002/v1/audio/transcriptions
       WHISPER_LOCAL_TRUSTED_HOSTS: sam-whisper
     ports:
-      - "3001:3001"
+      - "127.0.0.1:3001:3001"
     command: ["pnpm", "exec", "next", "dev", "apps/web", "--webpack", "-p", "3001", "-H", "0.0.0.0"]
 
 volumes:

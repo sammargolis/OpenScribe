@@ -9,7 +9,7 @@
   "scripts": {
     "setup": "node scripts/setup-env.js",
     "build": "next build apps/web --webpack",
-    "dev": "next dev apps/web --webpack -p 3001",
+    "dev": "next dev apps/web --webpack -H 127.0.0.1 -p 3001",
     "dev:desktop": "concurrently -k \"pnpm dev:local\" \"pnpm electron:dev\"",
     "electron:dev": "wait-on tcp:3001 && cross-env NODE_ENV=development ELECTRON_START_URL=http://localhost:3001 electron packages/shell/main.js",
     "medasr:server": ". .venv-med/bin/activate && python scripts/medasr_server.py --port 8001",
@@ -19,7 +19,7 @@
     "lint": "pnpm lint:structure && eslint --config config/eslint.config.mjs .",
     "lint:structure": "node config/scripts/check-structure.mjs",
     "typecheck": "pnpm build:test",
-    "start": "next start apps/web",
+    "start": "next start apps/web -H 127.0.0.1",
     "build:test": "rm -rf build/tests-dist && tsc --project config/tsconfig.test.json",
     "test": "pnpm build:test && pnpm test:run",
     "test:run": "find build/tests-dist -name \"*.test.js\" -print0 | xargs -0 -n 1 node --test",
