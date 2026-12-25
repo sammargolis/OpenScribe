@@ -13,10 +13,10 @@ historical Anthropic path.
 | Variable | Required | Default | Notes |
 | --- | --- | --- | --- |
 | `NOTE_MODEL_PROVIDER` | no | `anthropic` | Provider id. `anthropic` uses the native Anthropic SDK. Any other value is treated as an OpenAI SDK-compatible endpoint. Case-insensitive. |
-| `NOTE_MODEL_NAME` | for non-default providers | prompt version default (`claude-sonnet-4-6`) | Model id sent to the provider. When set, it overrides the model the prompt version asks for. |
+| `NOTE_MODEL_NAME` | for non-default providers | prompt version default (`claude-sonnet-5-6`) | Model id sent to the provider. When set, it overrides the model the prompt version asks for. |
 | `NOTE_MODEL_BASE_URL` | for non-default providers without a built-in endpoint | provider default | Endpoint root, e.g. `https://api.openai.com/v1`. `/chat/completions` is appended. Must be HTTPS (see [Transport security](#transport-security)). |
 | `NOTE_MODEL_API_KEY` | for non-default providers | — | Sent as `Authorization: Bearer …`. Not needed for the default provider, which already receives the key the app stores in Settings via `getAnthropicApiKey()`. |
-| `NOTE_MODEL_TIMEOUT_MS` | no | `45000` | Request timeout for OpenAI-compatible providers. The Anthropic path keeps using `ANTHROPIC_TIMEOUT_MS`. |
+| `NOTE_MODEL_TIMEOUT_MS` | no | `45000` | Request timeout for OpenAI-compatible providers. The Anthropic path keeps using `ANTHROPIC_TIMEOUT_MS` (default `180000`). |
 
 Providers with a built-in endpoint (so `NOTE_MODEL_BASE_URL` is optional):
 
