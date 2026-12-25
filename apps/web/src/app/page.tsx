@@ -280,6 +280,9 @@ function HomePageContent() {
   const [localRuntimePromptRetryable, setLocalRuntimePromptRetryable] = useState(true)
   const [anthropicApiKeyInput, setAnthropicApiKeyInput] = useState("")
   const [hasAnthropicApiKey, setHasAnthropicApiKey] = useState(false)
+  // NOTE_MODEL_* points at a model server on this machine, so notes need no key and no network.
+  const [usesLocalNoteModel, setUsesLocalNoteModel] = useState(false)
+  const canGenerateNotes = hasAnthropicApiKey || usesLocalNoteModel
   const [mixedAuthStatusLoaded, setMixedAuthStatusLoaded] = useState(false)
   const [mixedAuthSource, setMixedAuthSource] = useState<"server_file" | "env" | "none">("none")
   const [preferredInputDeviceId, setPreferredInputDeviceId] = useState("")
@@ -334,6 +337,7 @@ function HomePageContent() {
         setAnthropicApiKeyInput(anthropicKey)
         setHasAnthropicApiKey(mixedAuthStatus.hasAnthropicKeyConfigured)
         setMixedAuthSource(mixedAuthStatus.source)
+        setUsesLocalNoteModel(mixedAuthStatus.usesLocalNoteModel)
         if (mixedAuthStatus.hasAnthropicKeyConfigured) {
           setShowMixedKeyPrompt(false)
         }
@@ -409,8 +413,8 @@ function HomePageContent() {
   }, [localBackendAvailable, processingMode])
 
   useEffect(() => {
-    setShowMixedKeyPrompt(mixedAuthStatusLoaded && processingMode === "mixed" && !hasAnthropicApiKey)
-  }, [mixedAuthStatusLoaded, processingMode, hasAnthropicApiKey])
+    setShowMixedKeyPrompt(mixedAuthStatusLoaded && processingMode === "mixed" && !canGenerateNotes)
+  }, [mixedAuthStatusLoaded, processingMode, canGenerateNotes])
 
   useEffect(() => {
     if (typeof window === "undefined") return
@@ -705,11 +709,11 @@ function HomePageContent() {
     setProcessingModeState("mixed")
     setPreferences({ processingMode: "mixed" })
     void localBackendRef.current?.invoke("set-runtime-preference", "mixed")
-    if (!hasAnthropicApiKey) {
+    if (!canGenerateNotes) {
       setShowMixedKeyPrompt(true)
     }
     return true
-  }, [ensureLocalRuntimeReady, hasAnthropicApiKey])
+  }, [ensureLocalRuntimeReady, canGenerateNotes])
 
   const handleSaveAnthropicApiKey = useCallback(async (value: string) => {
     const trimmed = value.trim()
@@ -780,10 +784,11 @@ function HomePageContent() {
 
   // Offline readiness (#17). Only mixed mode needs the network, so the
   // reachability probe stays off entirely in local-only mode.
-  const onlineStatus = useOnlineStatus({ enableProbe: processingMode === "mixed" })
+  const noteMode = usesLocalNoteModel ? "local" : processingMode
+  const onlineStatus = useOnlineStatus({ enableProbe: mixedAuthStatusLoaded && noteMode === "mixed" })
   const capabilityStatus = resolveCapabilityStatus({
     online: onlineStatus.online,
-    processingMode,
+    processingMode: noteMode,
     hasApiKey: hasAnthropicApiKey,
     whisperReady: !showMixedRuntimePrompt && !showLocalRuntimePrompt,
   })
@@ -1216,7 +1221,7 @@ function HomePageContent() {
           return
         }
       }
-      if (!useLocalBackend && !hasAnthropicApiKey) {
+      if (!useLocalBackend && !canGenerateNotes) {
         setShowMixedKeyPrompt(true)
         setShowSettingsDialog(true)
         return
@@ -1935,7 +1940,7 @@ function HomePageContent() {
                 onClick={async () => {
                   setShowLocalRuntimePrompt(false)
                   await handleProcessingModeChange("mixed")
-                  if (!hasAnthropicApiKey) {
+                  if (!canGenerateNotes) {
                     setShowSettingsDialog(true)
                     setShowMixedKeyPrompt(true)
                   }
@@ -1985,7 +1990,7 @@ function HomePageContent() {
             onDeleteEncounter={handleDeleteEncounter}
             disabled={view.type === "recording"}
           />
-          <ModelIndicator processingMode={processingMode} />
+          <ModelIndicator processingMode={noteMode} />
           <SettingsBar onOpenSettings={handleOpenSettings} capabilityStatus={capabilityStatus} />
         </div>
         <main className="flex flex-1 flex-col overflow-hidden bg-background">

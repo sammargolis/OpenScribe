@@ -74,6 +74,20 @@ NOTE_MODEL_NAME=llama3.1:8b-instruct
 NOTE_MODEL_API_KEY=ollama
 ```
 
+Ollama's default context window is small, and it silently discards the part of a
+conversation that does not fit. Create a model with a larger window and use its
+name as `NOTE_MODEL_NAME`:
+
+```
+FROM llama3.2:3b
+PARAMETER num_ctx 8192
+PARAMETER temperature 0.1
+```
+
+Save that as `Modelfile` and run `ollama create openscribe-note -f Modelfile`.
+On a CPU, also raise `NOTE_MODEL_TIMEOUT_MS`, up to `280000`. With a loopback
+endpoint, the web app does not require an Anthropic key.
+
 Restart the app after changing these values; the config is read per request from
 the process environment.
 

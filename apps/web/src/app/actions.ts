@@ -2,6 +2,7 @@
 
 import type { ClinicalNoteRequest } from "@note-core"
 import { createClinicalNoteText } from "@note-core"
+import { isDefaultNoteModelProvider, resolveNoteModelConfig } from "@llm"
 import { getAnthropicApiKey } from "@storage/server-api-keys"
 import { writeAuditEntry } from "@storage/audit-log"
 
@@ -15,7 +16,8 @@ export type GenerateClinicalNoteParams = ClinicalNoteRequest & {
 }
 
 export async function generateClinicalNote(params: GenerateClinicalNoteParams): Promise<string> {
-  const apiKey = getAnthropicApiKey()
+  // Other providers use NOTE_MODEL_API_KEY and never receive the Anthropic key.
+  const apiKey = isDefaultNoteModelProvider(resolveNoteModelConfig().provider) ? getAnthropicApiKey() : undefined
   const { templateId, ...request } = params
   const auditTemplateId = templateId || (request.template ? "custom" : "default")
 
