@@ -63,6 +63,10 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  // The dev server prints server function arguments, which include the transcript.
+  logging: {
+    serverFunctions: false,
+  },
   output: 'standalone',
   async headers() {
     return [
