@@ -1,10 +1,11 @@
 import Anthropic from "@anthropic-ai/sdk"
 import { assertSecureEndpoint } from "./endpoint-security"
 
-export const DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-4-5-20250929"
+export const DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-5-6"
 export const DEFAULT_ANTHROPIC_BASE_URL = "https://api.anthropic.com"
-const DEFAULT_MAX_TOKENS = 4096
-const DEFAULT_TIMEOUT_MS = 45_000
+// Thinking counts toward this limit. The SDK requires streaming above 21,333.
+const DEFAULT_MAX_TOKENS = 20_000
+const DEFAULT_TIMEOUT_MS = 180_000
 
 export interface AnthropicCompletionRequest {
   system: string
@@ -105,11 +106,18 @@ export async function runAnthropicCompletion(request: AnthropicCompletionRequest
     if (timer) clearTimeout(timer)
   }
 
-  // Extract text content from response
-  const textContent = message.content.find((block) => block.type === "text")
-  if (!textContent || textContent.type !== "text") {
+  // A cut-off or refused response can still contain text. Never return it as a finished note.
+  if (message.stop_reason === "max_tokens") {
+    throw new Error(`Anthropic response was cut off at the ${maxTokens}-token limit, so it is incomplete`)
+  }
+  if (message.stop_reason !== "end_turn") {
+    throw new Error(`Anthropic response did not finish (stop reason: ${message.stop_reason})`)
+  }
+
+  const text = message.content.map((block) => (block.type === "text" ? block.text : "")).join("")
+  if (!text.trim()) {
     throw new Error("No text content in Anthropic response")
   }
 
-  return textContent.text
+  return text
 }
