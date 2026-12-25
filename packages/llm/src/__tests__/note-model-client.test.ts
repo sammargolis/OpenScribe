@@ -92,6 +92,39 @@ test("generateNoteCompletion posts to an OpenAI-compatible chat completions endp
   }
 })
 
+test("generateNoteCompletion rejects a response cut off at the token limit", async () => {
+  const { restore } = stubFetch({
+    json: async () => ({ choices: [{ message: { content: "partial note" }, finish_reason: "length" }] }),
+  })
+
+  try {
+    await assert.rejects(
+      () =>
+        generateNoteCompletion({ system: "system prompt", prompt: "user prompt", config: OPENAI_COMPATIBLE_CONFIG }),
+      /cut off at its token limit/,
+    )
+  } finally {
+    restore()
+  }
+})
+
+test("generateNoteCompletion rejects a note when the server read only part of the prompt", async () => {
+  const prompt = "a".repeat(40_000)
+  const run = async (promptTokens: number) => {
+    const { restore } = stubFetch({
+      json: async () => ({ choices: [{ message: { content: "note" } }], usage: { prompt_tokens: promptTokens } }),
+    })
+    try {
+      return await generateNoteCompletion({ system: "system prompt", prompt, config: OPENAI_COMPATIBLE_CONFIG })
+    } finally {
+      restore()
+    }
+  }
+
+  assert.equal((await run(9_000)).text, "note")
+  await assert.rejects(() => run(4_098), /too long for the note model/)
+})
+
 test("generateNoteCompletion normalizes array content parts", async () => {
   const { restore } = stubFetch({
     json: async () => ({

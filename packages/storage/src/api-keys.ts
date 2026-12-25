@@ -13,6 +13,7 @@ export interface ApiKeys {
 export interface MixedModeAuthStatus {
   hasAnthropicKeyConfigured: boolean
   source: "server_file" | "env" | "none"
+  usesLocalNoteModel: boolean
 }
 
 const API_KEYS_STORAGE_KEY = "openscribe_api_keys"
@@ -78,15 +79,16 @@ export async function getMixedModeAuthStatus(): Promise<MixedModeAuthStatus> {
   try {
     const response = await fetch("/api/settings/mixed-auth-status", { method: "GET" })
     if (!response.ok) {
-      return { hasAnthropicKeyConfigured: false, source: "none" }
+      return { hasAnthropicKeyConfigured: false, source: "none", usesLocalNoteModel: false }
     }
     const parsed = (await response.json()) as Partial<MixedModeAuthStatus>
     return {
       hasAnthropicKeyConfigured: !!parsed.hasAnthropicKeyConfigured,
       source: parsed.source === "server_file" || parsed.source === "env" ? parsed.source : "none",
+      usesLocalNoteModel: !!parsed.usesLocalNoteModel,
     }
   } catch {
-    return { hasAnthropicKeyConfigured: false, source: "none" }
+    return { hasAnthropicKeyConfigured: false, source: "none", usesLocalNoteModel: false }
   }
 }
 

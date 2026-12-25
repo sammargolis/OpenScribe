@@ -13,6 +13,9 @@ import { assertSecureEndpoint } from "./endpoint-security"
 
 const DEFAULT_MAX_TOKENS = 4096
 const DEFAULT_TIMEOUT_MS = 45_000
+// shortcut: English averages 4-5 characters per token, so more means the server dropped input.
+// Use the server's own overflow error if the API ever exposes one.
+const MAX_CHARS_PER_PROMPT_TOKEN = 6
 
 export interface OpenAICompatibleCompletionRequest {
   system: string
@@ -25,7 +28,9 @@ export interface OpenAICompatibleCompletionRequest {
 }
 
 interface ChatCompletionResponse {
+  usage?: { prompt_tokens?: number }
   choices?: Array<{
+    finish_reason?: string | null
     message?: { content?: string | Array<{ type?: string; text?: string }> }
     text?: string
   }>
@@ -150,6 +155,16 @@ export async function runOpenAICompatibleCompletion(
   }
 
   const payload = (await response.json()) as ChatCompletionResponse
+  // Never return a cut-off response as a finished note.
+  if (payload.choices?.[0]?.finish_reason === "length") {
+    throw new Error("Note model response was cut off at its token limit, so it is incomplete")
+  }
+  // Ollama silently discards part of a prompt that exceeds its context window.
+  const promptTokens = payload.usage?.prompt_tokens
+  if (promptTokens && system.length + prompt.length > promptTokens * MAX_CHARS_PER_PROMPT_TOKEN) {
+    throw new Error("The conversation is too long for the note model, which read only part of it")
+  }
+
   const content = extractContent(payload)
 
   if (!content) {

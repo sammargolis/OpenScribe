@@ -4,6 +4,7 @@ import {
   DEFAULT_NOTE_MODEL_PROVIDER,
   NOTE_MODEL_ENV_KEYS,
   assertSecureEndpoint,
+  isLocalNoteModel,
   isLoopbackHostname,
   resolveNoteModelConfig,
 } from "../index.js"
@@ -203,4 +204,20 @@ test("assertSecureEndpoint labels the offending setting without leaking a body",
     /SECURITY ERROR: NOTE_MODEL_BASE_URL must use HTTPS for HIPAA compliance/,
   )
   assert.equal(assertSecureEndpoint("https://example.com/v1", "NOTE_MODEL_BASE_URL").protocol, "https:")
+})
+
+test("isLocalNoteModel is true only for a model server on this machine", () => {
+  const forUrl = (url: string) =>
+    isLocalNoteModel(
+      resolveNoteModelConfig({
+        NOTE_MODEL_PROVIDER: "ollama",
+        NOTE_MODEL_BASE_URL: url,
+        NOTE_MODEL_NAME: "llama3.2:3b",
+        NOTE_MODEL_API_KEY: "ollama",
+      }),
+    )
+
+  assert.equal(forUrl("http://127.0.0.1:11434/v1"), true)
+  assert.equal(forUrl("https://llm.example.org/v1"), false)
+  assert.equal(isLocalNoteModel(resolveNoteModelConfig({})), false, "the Anthropic default is never local")
 })
